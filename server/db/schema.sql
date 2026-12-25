@@ -16,3 +16,14 @@ CREATE TABLE IF NOT EXISTS readings (
   -- One reading per slot per day. With only 4 slots, this also caps a day at 4.
   UNIQUE (user_id, reading_date, slot)
 );
+
+-- Server-side sessions. Only a SHA-256 hash of the token is stored, so a DB leak
+-- does not leak usable session cookies. Deleting a row logs that session out.
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS sessions_user_id_idx ON sessions (user_id);
